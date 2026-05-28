@@ -110,12 +110,7 @@ final class WindowEnumerationService {
     @discardableResult
     func raise(_ window: WindowInfo) -> Bool {
         guard let element = axWindow(for: window) else { return false }
-        let raised = AXUIElementPerformAction(element, kAXRaiseAction as CFString) == .success
-        // Also bring the app forward so the raised window is actually visible
-        if let app = NSRunningApplication(processIdentifier: window.pid) {
-            app.activate()
-        }
-        return raised
+        return AXUIElementPerformAction(element, kAXRaiseAction as CFString) == .success
     }
 
     /// Move a window to a new top-left point in screen (Quartz / top-down) coordinates.
@@ -157,14 +152,20 @@ final class WindowEnumerationService {
         guard AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &posValue) == .success,
               AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &sizeValue) == .success
         else { return nil }
+        guard let posObject = posValue,
+              let sizeObject = sizeValue,
+              CFGetTypeID(posObject) == AXValueGetTypeID(),
+              CFGetTypeID(sizeObject) == AXValueGetTypeID() else { return nil }
+
+        let positionAXValue = posObject as! AXValue
+        let sizeAXValue = sizeObject as! AXValue
+        guard AXValueGetType(positionAXValue) == .cgPoint,
+              AXValueGetType(sizeAXValue) == .cgSize else { return nil }
+
         var origin = CGPoint.zero
         var size = CGSize.zero
-        guard CFGetTypeID(posValue!) == AXValueGetTypeID(),
-              CFGetTypeID(sizeValue!) == AXValueGetTypeID() else { return nil }
-        // swiftlint:disable force_cast
-        AXValueGetValue(posValue as! AXValue, .cgPoint, &origin)
-        AXValueGetValue(sizeValue as! AXValue, .cgSize, &size)
-        // swiftlint:enable force_cast
+        guard AXValueGetValue(positionAXValue, .cgPoint, &origin),
+              AXValueGetValue(sizeAXValue, .cgSize, &size) else { return nil }
         return CGRect(origin: origin, size: size)
     }
 }

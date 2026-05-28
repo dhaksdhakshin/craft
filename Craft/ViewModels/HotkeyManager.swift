@@ -21,6 +21,7 @@ final class HotkeyManager {
     private var alwaysOnTopHotKey: EventHotKeyRef?
     private var cropAndLockHotKey: EventHotKeyRef?
     private var cycleZonesHotKey: EventHotKeyRef?
+    private var cycleZonesAlternateHotKey: EventHotKeyRef?
     private var eventHandler: EventHandlerRef?
 
     var hasAccessibility: Bool { true }
@@ -39,6 +40,7 @@ final class HotkeyManager {
         // ⌘⌃⇧T for Crop and Lock
         registerHotKey(keyCode: UInt32(kVK_ANSI_T), id: 7, modifiers: UInt32(cmdKey | controlKey | shiftKey), storage: &cropAndLockHotKey)
         registerHotKey(keyCode: UInt32(kVK_ANSI_Z), id: 8, storage: &cycleZonesHotKey)
+        registerHotKey(keyCode: UInt32(kVK_ANSI_Z), id: 9, modifiers: UInt32(cmdKey | optionKey | controlKey), storage: &cycleZonesAlternateHotKey)
     }
 
     func stop() {
@@ -73,6 +75,10 @@ final class HotkeyManager {
         if let cycleZonesHotKey {
             UnregisterEventHotKey(cycleZonesHotKey)
             self.cycleZonesHotKey = nil
+        }
+        if let cycleZonesAlternateHotKey {
+            UnregisterEventHotKey(cycleZonesAlternateHotKey)
+            self.cycleZonesAlternateHotKey = nil
         }
         if let eventHandler {
             RemoveEventHandler(eventHandler)
@@ -111,7 +117,7 @@ final class HotkeyManager {
                     HotkeyManager.shared.onAlwaysOnTop?()
                 case 7:
                     HotkeyManager.shared.onCropAndLock?()
-                case 8:
+                case 8, 9:
                     HotkeyManager.shared.onCycleZones?()
                 default:
                     break

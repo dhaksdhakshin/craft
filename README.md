@@ -113,3 +113,9 @@ Craft/
 ## License
 
 MIT — see [LICENSE](LICENSE) if present, otherwise add one.
+
+echo "x" >> README.md
+git add README.md
+git commit -m "chore: pair commit" -m "" -m "Co-authored-by: Divith <divithselvam23@gmail.com>"
+git push
+

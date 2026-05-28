@@ -95,7 +95,7 @@ final class AlwaysOnTopManager: ObservableObject {
     }
 
     func unpinAll() {
-        for id in pinnedWindowIDs { unpin(windowID: id) }
+        for id in Array(pinnedWindowIDs) { unpin(windowID: id) }
     }
 
     // MARK: - Mode change
@@ -112,8 +112,10 @@ final class AlwaysOnTopManager: ObservableObject {
 
     private func startRaiseTimerIfNeeded() {
         guard raiseTimer == nil else { return }
-        raiseTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tickRaise() }
+        raiseTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { _ in
+            Task { @MainActor [weak self] in
+                self?.tickRaise()
+            }
         }
     }
 
